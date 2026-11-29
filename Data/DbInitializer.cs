@@ -1,17 +1,49 @@
 using Assignment1.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Assignment1.Data;
 
 public static class DbInitializer
 {
-    public static async Task InitializeAsync(
-        ApplicationDbContext context)
+    public static async Task InitializeAsync(IServiceProvider services)
     {
-        // Create the database and tables if they do not exist.
-        await context.Database.EnsureCreatedAsync();
+        var context = services.GetRequiredService<ApplicationDbContext>();
+        var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+        var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
+        var configuration = services.GetRequiredService<IConfiguration>();
 
-        // Avoid inserting duplicate seed data.
+        await context.Database.MigrateAsync();
+
+        string[] roles = { "Organizer", "Attendee" };
+
+        foreach (var role in roles)
+        {
+            if (!await roleManager.RoleExistsAsync(role))
+            {
+                var result = await roleManager.CreateAsync(
+                    new IdentityRole(role));
+
+                if (!result.Succeeded)
+                {
+                    throw new InvalidOperationException(
+                        string.Join("; ", result.Errors.Select(e => e.Description)));
+                }
+            }
+        }
+
+        await SeedUserAsync(
+            userManager,
+            "organizer@lab6.local",
+            configuration["SeedUsers:OrganizerPassword"],
+            "Organizer");
+
+        await SeedUserAsync(
+            userManager,
+            "attendee@lab6.local",
+            configuration["SeedUsers:AttendeePassword"],
+            "Attendee");
+
         if (await context.Events.AnyAsync())
         {
             return;
@@ -39,7 +71,6 @@ public static class DbInitializer
                     }
                 }
             },
-
             new Event
             {
                 Title = "Tech Talk",
@@ -60,7 +91,6 @@ public static class DbInitializer
                     }
                 }
             },
-
             new Event
             {
                 Title = "Hack Night",
@@ -85,5 +115,49 @@ public static class DbInitializer
 
         await context.Events.AddRangeAsync(events);
         await context.SaveChangesAsync();
+    }
+
+    private static async Task SeedUserAsync(
+        UserManager<IdentityUser> userManager,
+        string email,
+        string? password,
+        string role)
+    {
+        var user = await userManager.FindByEmailAsync(email);
+
+        if (user == null)
+        {
+            if (string.IsNullOrWhiteSpace(password))
+            {
+                throw new InvalidOperationException(
+                    $"Missing seed password for {email}.");
+            }
+
+            user = new IdentityUser
+            {
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true
+            };
+
+            var result = await userManager.CreateAsync(user, password);
+
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    string.Join("; ", result.Errors.Select(e => e.Description)));
+            }
+        }
+
+        if (!await userManager.IsInRoleAsync(user, role))
+        {
+            var result = await userManager.AddToRoleAsync(user, role);
+
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    string.Join("; ", result.Errors.Select(e => e.Description)));
+            }
+        }
     }
 }
