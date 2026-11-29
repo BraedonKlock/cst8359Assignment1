@@ -29,37 +29,53 @@
     @Model.Location
 </p>
 
-<h2>Attendees</h2>
-
-@if (Model.Attendees.Count == 0)
+@if (User.Identity?.IsAuthenticated == true)
 {
-    <p>No attendees registered yet.</p>
+    <h2>Attendees</h2>
+
+    @if (Model.Attendees.Count == 0)
+    {
+        <p>No attendees registered yet.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var attendee in Model.Attendees)
+            {
+                <li>
+                    @attendee.Name (@attendee.Email)
+                </li>
+            }
+        </ul>
+    }
 }
-else
+
+@if (User.IsInRole("Organizer"))
 {
-    <ul>
-        @foreach (var attendee in Model.Attendees)
-        {
-            <li>
-                @attendee.Name (@attendee.Email)
-            </li>
-        }
-    </ul>
+    <a asp-controller="Event"
+       asp-action="Edit"
+       asp-route-id="@Model.Id"
+       class="btn btn-secondary">
+        Edit Event
+    </a>
+
+    <a asp-controller="Event"
+       asp-action="Delete"
+       asp-route-id="@Model.Id"
+       class="btn btn-danger">
+        Delete Event
+    </a>
 }
 
-<a asp-controller="Event"
-   asp-action="Edit"
-   asp-route-id="@Model.Id"
-   class="btn btn-secondary">
-    Edit Event
-</a>
-
-<a asp-controller="Attendees"
-   asp-action="Index"
-   asp-route-eventId="@Model.Id"
-   class="btn btn-info">
-    Manage Attendees
-</a>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <a asp-controller="Attendees"
+       asp-action="Index"
+       asp-route-eventId="@Model.Id"
+       class="btn btn-info">
+        @(User.IsInRole("Organizer") ? "Manage Attendees" : "View Attendees")
+    </a>
+}
 
 <a asp-controller="Event"
    asp-action="Index"

@@ -6,13 +6,16 @@
 
 <h1>Event Manager</h1>
 
-<p>
-    <a asp-controller="Event"
-       asp-action="Create"
-       class="btn btn-primary">
-        Create New Event
-    </a>
-</p>
+@if (User.IsInRole("Organizer"))
+{
+    <p>
+        <a asp-controller="Event"
+           asp-action="Create"
+           class="btn btn-primary">
+            Create New Event
+        </a>
+    </p>
+}
 
 <table class="table table-striped">
     <thead>
@@ -36,25 +39,34 @@
                        asp-action="Details"
                        asp-route-id="@eventItem.Id">
                         Details
-                    </a> |
-
-                    <a asp-controller="Event"
-                       asp-action="Edit"
-                       asp-route-id="@eventItem.Id">
-                        Edit
-                    </a> |
-
-                    <a asp-controller="Event"
-                       asp-action="Delete"
-                       asp-route-id="@eventItem.Id">
-                        Delete
-                    </a> |
-
-                    <a asp-controller="Attendees"
-                       asp-action="Index"
-                       asp-route-eventId="@eventItem.Id">
-                        Attendees
                     </a>
+
+                    @if (User.IsInRole("Organizer"))
+                    {
+                        <text> | </text>
+                        <a asp-controller="Event"
+                           asp-action="Edit"
+                           asp-route-id="@eventItem.Id">
+                            Edit
+                        </a>
+
+                        <text> | </text>
+                        <a asp-controller="Event"
+                           asp-action="Delete"
+                           asp-route-id="@eventItem.Id">
+                            Delete
+                        </a>
+                    }
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <text> | </text>
+                        <a asp-controller="Attendees"
+                           asp-action="Index"
+                           asp-route-eventId="@eventItem.Id">
+                            Attendees
+                        </a>
+                    }
                 </td>
             </tr>
         }

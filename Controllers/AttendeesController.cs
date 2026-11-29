@@ -1,10 +1,12 @@
 using Assignment1.Data;
 using Assignment1.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Assignment1.Controllers;
 
+[Authorize]
 [Route("events/{eventId:int}/attendees")]
 public class AttendeesController : Controller
 {
@@ -15,7 +17,6 @@ public class AttendeesController : Controller
         _context = context;
     }
 
-    // GET: /events/1/attendees
     [HttpGet("")]
     public async Task<IActionResult> Index(int eventId)
     {
@@ -31,7 +32,7 @@ public class AttendeesController : Controller
         return View(selectedEvent);
     }
 
-    // GET: /events/1/attendees/create
+    [Authorize(Roles = "Organizer")]
     [HttpGet("create")]
     public async Task<IActionResult> Create(int eventId)
     {
@@ -48,7 +49,7 @@ public class AttendeesController : Controller
         return View();
     }
 
-    // POST: /events/1/attendees/create
+    [Authorize(Roles = "Organizer")]
     [HttpPost("create")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
@@ -79,7 +80,7 @@ public class AttendeesController : Controller
         return RedirectToAction(nameof(Index), new { eventId });
     }
 
-    // GET: /events/1/attendees/{id}/edit
+    [Authorize(Roles = "Organizer")]
     [HttpGet("{id}/edit")]
     public async Task<IActionResult> Edit(int eventId, string id)
     {
@@ -95,7 +96,7 @@ public class AttendeesController : Controller
         return View(attendee);
     }
 
-    // POST: /events/1/attendees/{id}/edit
+    [Authorize(Roles = "Organizer")]
     [HttpPost("{id}/edit")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
@@ -128,7 +129,7 @@ public class AttendeesController : Controller
         return RedirectToAction(nameof(Index), new { eventId });
     }
 
-    // GET: /events/1/attendees/{id}/delete
+    [Authorize(Roles = "Organizer")]
     [HttpGet("{id}/delete")]
     public async Task<IActionResult> Delete(int eventId, string id)
     {
@@ -144,7 +145,7 @@ public class AttendeesController : Controller
         return View(attendee);
     }
 
-    // POST: /events/1/attendees/{id}/delete
+    [Authorize(Roles = "Organizer")]
     [HttpPost("{id}/delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(

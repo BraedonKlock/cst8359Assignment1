@@ -1,19 +1,24 @@
 @model Assignment1.Models.Event
 
 @{
-    ViewData["Title"] = "Manage Attendees";
+    ViewData["Title"] = User.IsInRole("Organizer")
+        ? "Manage Attendees"
+        : "View Attendees";
 }
 
-<h1>Manage Attendees - @Model.Title</h1>
+<h1>@ViewData["Title"] - @Model.Title</h1>
 
-<p>
-    <a asp-controller="Attendees"
-       asp-action="Create"
-       asp-route-eventId="@Model.Id"
-       class="btn btn-primary">
-        Add Attendee
-    </a>
-</p>
+@if (User.IsInRole("Organizer"))
+{
+    <p>
+        <a asp-controller="Attendees"
+           asp-action="Create"
+           asp-route-eventId="@Model.Id"
+           class="btn btn-primary">
+            Add Attendee
+        </a>
+    </p>
+}
 
 <h2>Current Attendees (@Model.Attendees.Count)</h2>
 
@@ -28,7 +33,11 @@ else
             <tr>
                 <th>Name</th>
                 <th>Email</th>
-                <th>Actions</th>
+
+                @if (User.IsInRole("Organizer"))
+                {
+                    <th>Actions</th>
+                }
             </tr>
         </thead>
         <tbody>
@@ -37,21 +46,25 @@ else
                 <tr>
                     <td>@attendee.Name</td>
                     <td>@attendee.Email</td>
-                    <td>
-                        <a asp-controller="Attendees"
-                           asp-action="Edit"
-                           asp-route-eventId="@Model.Id"
-                           asp-route-id="@attendee.Id">
-                            Edit
-                        </a> |
 
-                        <a asp-controller="Attendees"
-                           asp-action="Delete"
-                           asp-route-eventId="@Model.Id"
-                           asp-route-id="@attendee.Id">
-                            Delete
-                        </a>
-                    </td>
+                    @if (User.IsInRole("Organizer"))
+                    {
+                        <td>
+                            <a asp-controller="Attendees"
+                               asp-action="Edit"
+                               asp-route-eventId="@Model.Id"
+                               asp-route-id="@attendee.Id">
+                                Edit
+                            </a> |
+
+                            <a asp-controller="Attendees"
+                               asp-action="Delete"
+                               asp-route-eventId="@Model.Id"
+                               asp-route-id="@attendee.Id">
+                                Delete
+                            </a>
+                        </td>
+                    }
                 </tr>
             }
         </tbody>
