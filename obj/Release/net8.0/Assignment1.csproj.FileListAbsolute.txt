@@ -272,3 +272,8 @@
 /home/braedonk/CET-CS/Level06/NET/Assignment1/bin/Release/net8.0/zh-Hans/Microsoft.CodeAnalysis.Scripting.resources.dll
 /home/braedonk/CET-CS/Level06/NET/Assignment1/bin/Release/net8.0/zh-Hant/Microsoft.CodeAnalysis.Scripting.resources.dll
 /home/braedonk/CET-CS/Level06/NET/Assignment1/obj/Release/net8.0/Assignment1.MvcApplicationPartsAssemblyInfo.cs
+/home/braedonk/CET-CS/Level06/NET/Assignment1/bin/Release/net8.0/publish-lab6/web.config
+/home/braedonk/CET-CS/Level06/NET/Assignment1/bin/Release/net8.0/publish-lab6/appsettings.Development.json
+/home/braedonk/CET-CS/Level06/NET/Assignment1/bin/Release/net8.0/publish-lab6/appsettings.json
+/home/braedonk/CET-CS/Level06/NET/Assignment1/bin/Release/net8.0/publish-lab6/Assignment1.deps.json
+/home/braedonk/CET-CS/Level06/NET/Assignment1/bin/Release/net8.0/publish-lab6/Assignment1.runtimeconfig.json

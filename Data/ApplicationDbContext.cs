@@ -16,4 +16,22 @@ public class ApplicationDbContext : IdentityDbContext<IdentityUser>
     public DbSet<Event> Events { get; set; }
 
     public DbSet<Attendee> Attendees { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        builder.Entity<Attendee>()
+            .Property(a => a.UserId)
+            .HasMaxLength(450);
+
+        builder.Entity<Attendee>()
+            .HasIndex(a => new { a.EventId, a.UserId })
+            .IsUnique()
+            .HasFilter("[UserId] IS NOT NULL");
+
+        builder.Entity<Event>()
+            .Property(e => e.OrganizerUserId)
+            .HasMaxLength(450);
+    }
 }

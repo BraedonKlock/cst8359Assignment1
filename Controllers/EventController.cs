@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Assignment1.Data;
 using Assignment1.Models;
 using Assignment1.Services;
@@ -54,38 +55,46 @@ public class EventController : Controller
     {
         return View();
     }
-
-    [Authorize(Roles = "Organizer")]
-    [HttpPost("create")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(
-        [Bind("Title,Description,Date,Location")] Event eventItem,
-        IFormFile? bannerImage)
+[Authorize(Roles = "Organizer")]
+[HttpPost("create")]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> Create(
+    [Bind("Title,Description,Date,Location")] Event eventItem,
+    IFormFile? bannerImage)
+{
+    if (!ModelState.IsValid)
     {
-        if (!ModelState.IsValid)
+        return View(eventItem);
+    }
+
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    if (userId == null)
+    {
+        return Forbid();
+    }
+
+    eventItem.OrganizerUserId = userId;
+
+    if (bannerImage != null)
+    {
+        try
         {
+            eventItem.BannerUrl =
+                await _blobStorage.UploadAsync(bannerImage);
+        }
+        catch (ArgumentException ex)
+        {
+            ModelState.AddModelError("bannerImage", ex.Message);
             return View(eventItem);
         }
-
-        if (bannerImage != null)
-        {
-            try
-            {
-                eventItem.BannerUrl =
-                    await _blobStorage.UploadAsync(bannerImage);
-            }
-            catch (ArgumentException ex)
-            {
-                ModelState.AddModelError("bannerImage", ex.Message);
-                return View(eventItem);
-            }
-        }
-
-        _context.Events.Add(eventItem);
-        await _context.SaveChangesAsync();
-
-        return RedirectToAction(nameof(Index));
     }
+
+    _context.Events.Add(eventItem);
+    await _context.SaveChangesAsync();
+
+    return RedirectToAction(nameof(Index));
+}
 
     [Authorize(Roles = "Organizer")]
     [HttpGet("{id:int}/edit")]

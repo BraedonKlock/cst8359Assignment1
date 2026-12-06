@@ -1,6 +1,6 @@
 {
   "Version": 1,
-  "Hash": "HNp1Eq7Cx8T+DHEm820LiEmK4yPBNAJVREfmc0J2os4=",
+  "Hash": "aJgD4VFb9LJpI2Khy3lx/56veI4xp7Ax18suxfiYxho=",
   "Source": "Assignment1",
   "BasePath": "_content/Assignment1",
   "Mode": "Default",
@@ -1233,6 +1233,25 @@
       "OriginalItemSpec": "wwwroot/favicon.ico"
     },
     {
+      "Identity": "/home/braedonk/CET-CS/Level06/NET/Assignment1/wwwroot/js/eventHub.js",
+      "SourceId": "Assignment1",
+      "SourceType": "Discovered",
+      "ContentRoot": "/home/braedonk/CET-CS/Level06/NET/Assignment1/wwwroot/",
+      "BasePath": "_content/Assignment1",
+      "RelativePath": "js/eventHub.js",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot/js/eventHub.js"
+    },
+    {
       "Identity": "/home/braedonk/CET-CS/Level06/NET/Assignment1/wwwroot/js/site.js",
       "SourceId": "Assignment1",
       "SourceType": "Discovered",
@@ -2333,6 +2352,25 @@
       "CopyToOutputDirectory": "Never",
       "CopyToPublishDirectory": "PreserveNewest",
       "OriginalItemSpec": "wwwroot/lib/jquery/LICENSE.txt"
+    },
+    {
+      "Identity": "/home/braedonk/CET-CS/Level06/NET/Assignment1/wwwroot/lib/signalr/signalr.min.js",
+      "SourceId": "Assignment1",
+      "SourceType": "Discovered",
+      "ContentRoot": "/home/braedonk/CET-CS/Level06/NET/Assignment1/wwwroot/",
+      "BasePath": "_content/Assignment1",
+      "RelativePath": "lib/signalr/signalr.min.js",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot/lib/signalr/signalr.min.js"
     }
   ]
 }

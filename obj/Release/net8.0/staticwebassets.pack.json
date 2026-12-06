@@ -13,6 +13,10 @@
       "PackagePath": "staticwebassets/favicon.ico"
     },
     {
+      "Id": "/home/braedonk/CET-CS/Level06/NET/Assignment1/wwwroot/js/eventHub.js",
+      "PackagePath": "staticwebassets/js/eventHub.js"
+    },
+    {
       "Id": "/home/braedonk/CET-CS/Level06/NET/Assignment1/wwwroot/js/site.js",
       "PackagePath": "staticwebassets/js/site.js"
     },
@@ -243,6 +247,10 @@
     {
       "Id": "/home/braedonk/CET-CS/Level06/NET/Assignment1/wwwroot/lib/jquery/dist/jquery.min.map",
       "PackagePath": "staticwebassets/lib/jquery/dist/jquery.min.map"
+    },
+    {
+      "Id": "/home/braedonk/CET-CS/Level06/NET/Assignment1/wwwroot/lib/signalr/signalr.min.js",
+      "PackagePath": "staticwebassets/lib/signalr/signalr.min.js"
     },
     {
       "Id": "obj/Release/net8.0/staticwebassets/msbuild.Assignment1.Microsoft.AspNetCore.StaticWebAssets.props",

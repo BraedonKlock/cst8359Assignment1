@@ -44,6 +44,26 @@ public static class DbInitializer
             configuration["SeedUsers:AttendeePassword"],
             "Attendee");
 
+        var organizer = await userManager.FindByEmailAsync(
+            "organizer@lab6.local");
+
+        if (organizer == null)
+        {
+            throw new InvalidOperationException("Organizer not found.");
+        }
+
+        var existingEvents = await context.Events
+            .Where(e => e.OrganizerUserId == null ||
+                        e.OrganizerUserId == "")
+            .ToListAsync();
+
+        foreach (var eventItem in existingEvents)
+        {
+            eventItem.OrganizerUserId = organizer.Id;
+        }
+
+        await context.SaveChangesAsync();
+
         if (await context.Events.AnyAsync())
         {
             return;
@@ -57,6 +77,7 @@ public static class DbInitializer
                 Description = "Meet employers and explore career opportunities.",
                 Date = new DateTime(2026, 12, 1),
                 Location = "Gym",
+                OrganizerUserId = organizer.Id,
                 Attendees = new List<Attendee>
                 {
                     new Attendee
@@ -77,6 +98,7 @@ public static class DbInitializer
                 Description = "Learn about current trends in technology.",
                 Date = new DateTime(2026, 12, 8),
                 Location = "Auditorium",
+                OrganizerUserId = organizer.Id,
                 Attendees = new List<Attendee>
                 {
                     new Attendee
@@ -97,6 +119,7 @@ public static class DbInitializer
                 Description = "Collaborate on programming projects.",
                 Date = new DateTime(2026, 12, 15),
                 Location = "Library",
+                OrganizerUserId = organizer.Id,
                 Attendees = new List<Attendee>
                 {
                     new Attendee

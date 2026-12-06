@@ -19,5 +19,7 @@ public class Event
 
     public string BannerUrl { get; set; } = string.Empty;
 
+    public string? OrganizerUserId { get; set; }
+
     public List<Attendee> Attendees { get; set; } = new();
 }

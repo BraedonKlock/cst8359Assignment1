@@ -1,84 +1,162 @@
+@using System.Security.Claims
 @model Assignment1.Models.Event
 
 @{
     ViewData["Title"] = Model.Title;
+
+    var userId = User.FindFirstValue(
+        ClaimTypes.NameIdentifier);
+
+    var isRegistered = userId != null &&
+        Model.Attendees.Any(a => a.UserId == userId);
 }
 
-<h1>@Model.Title</h1>
+<div id="event-details" data-event-id="@Model.Id">
 
-@if (!string.IsNullOrEmpty(Model.BannerUrl))
-{
-    <img src="@Model.BannerUrl"
-         alt="Banner for @Model.Title"
-         class="img-fluid mb-4"
-         style="max-width: 600px;" />
-}
+    <h1>@Model.Title</h1>
 
-<p>
-    <strong>Description:</strong>
-    @Model.Description
-</p>
-
-<p>
-    <strong>Date:</strong>
-    @Model.Date.ToString("yyyy-MM-dd hh:mm tt")
-</p>
-
-<p>
-    <strong>Location:</strong>
-    @Model.Location
-</p>
-
-@if (User.Identity?.IsAuthenticated == true)
-{
-    <h2>Attendees</h2>
-
-    @if (Model.Attendees.Count == 0)
+    @if (!string.IsNullOrEmpty(Model.BannerUrl))
     {
-        <p>No attendees registered yet.</p>
+        <img src="@Model.BannerUrl"
+             alt="Banner for @Model.Title"
+             class="img-fluid mb-4"
+             style="max-width: 600px;" />
+    }
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <p>
+        <strong>Description:</strong>
+        @Model.Description
+    </p>
+
+    <p>
+        <strong>Date:</strong>
+        @Model.Date.ToString("yyyy-MM-dd hh:mm tt")
+    </p>
+
+    <p>
+        <strong>Location:</strong>
+        @Model.Location
+    </p>
+
+    <h2>
+        Attendees (<span id="attendee-count">@Model.Attendees.Count</span>)
+    </h2>
+
+    <p id="attendee-update"
+       class="text-success"
+       aria-live="polite"></p>
+
+    <p id="empty-attendees"
+       hidden="@(Model.Attendees.Count != 0)">
+        No attendees registered yet.
+    </p>
+
+    <ul id="attendee-list">
+        @foreach (var attendee in Model.Attendees.OrderBy(a => a.Name))
+        {
+            <li>@attendee.Name</li>
+        }
+    </ul>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        if (isRegistered)
+        {
+            <form asp-controller="Attendees"
+                  asp-action="Unregister"
+                  asp-route-eventId="@Model.Id"
+                  method="post"
+                  class="mb-3">
+
+                <button type="submit" class="btn btn-warning">
+                    Unregister from Event
+                </button>
+            </form>
+        }
+        else
+        {
+            <form asp-controller="Attendees"
+                  asp-action="Register"
+                  asp-route-eventId="@Model.Id"
+                  method="post"
+                  class="mb-3">
+
+                <div class="mb-3">
+                    <label for="name" class="form-label">
+                        Your Name
+                    </label>
+
+                    <input type="text"
+                           id="name"
+                           name="name"
+                           class="form-control"
+                           maxlength="100"
+                           required />
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    Register for Event
+                </button>
+            </form>
+        }
     }
     else
     {
-        <ul>
-            @foreach (var attendee in Model.Attendees)
-            {
-                <li>
-                    @attendee.Name (@attendee.Email)
-                </li>
-            }
-        </ul>
+        <a asp-area="Identity"
+           asp-page="/Account/Login"
+           asp-route-returnUrl="@Context.Request.Path.ToString()"
+           class="btn btn-primary mb-3">
+            Login to Register
+        </a>
     }
-}
 
-@if (User.IsInRole("Organizer"))
-{
+    @if (User.IsInRole("Organizer"))
+    {
+        <a asp-controller="Event"
+           asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-secondary">
+            Edit Event
+        </a>
+
+        <a asp-controller="Event"
+           asp-action="Delete"
+           asp-route-id="@Model.Id"
+           class="btn btn-danger">
+            Delete Event
+        </a>
+    }
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-controller="Attendees"
+           asp-action="Index"
+           asp-route-eventId="@Model.Id"
+           class="btn btn-info">
+            @(User.IsInRole("Organizer")
+                ? "Manage Attendees"
+                : "View Attendees")
+        </a>
+    }
+
     <a asp-controller="Event"
-       asp-action="Edit"
-       asp-route-id="@Model.Id"
-       class="btn btn-secondary">
-        Edit Event
-    </a>
-
-    <a asp-controller="Event"
-       asp-action="Delete"
-       asp-route-id="@Model.Id"
-       class="btn btn-danger">
-        Delete Event
-    </a>
-}
-
-@if (User.Identity?.IsAuthenticated == true)
-{
-    <a asp-controller="Attendees"
        asp-action="Index"
-       asp-route-eventId="@Model.Id"
-       class="btn btn-info">
-        @(User.IsInRole("Organizer") ? "Manage Attendees" : "View Attendees")
+       class="btn btn-link">
+        Back to List
     </a>
-}
 
-<a asp-controller="Event"
-   asp-action="Index"
-   class="btn btn-link">
-    Back to List
-</a>
+</div>
